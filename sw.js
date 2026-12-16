@@ -1,4 +1,4 @@
-const shell = {"build":"20261216.154229","html":"<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Trail Viewer Beta</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap\" rel=\"stylesheet\">\n    <link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" />\n    <script type=\"module\" crossorigin src=\"/trail-viewer-beta/assets/index-B518NuE4.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/trail-viewer-beta/assets/index-CCX-g6HH.css\">\n  </head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n","assets":["assets/index-CCX-g6HH.css","assets/index-B518NuE4.js"],"channel":{"beta":true,"title":"Trail Viewer Beta","base":"/trail-viewer-beta/","catalog":"/trail-viewer/","shellPrefix":"trail-viewer-beta:trail-viewer-shell-","tiles":"trail-viewer-beta:trail-explorer-tiles-v1","data":"trail-viewer-beta:trail-explorer-app-v1","database":"trail-viewer-beta:trail-viewer-local"}};
+const shell = {"build":"20261216.163005","html":"<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/vite.svg\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Trail Viewer Beta</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap\" rel=\"stylesheet\">\n    <link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" />\n    <script type=\"module\" crossorigin src=\"/trail-viewer-beta/assets/index-DhGCNo1X.js\"></script>\n    <link rel=\"stylesheet\" crossorigin href=\"/trail-viewer-beta/assets/index-BBPF7p8n.css\">\n  </head>\n  <body>\n    <div id=\"root\"></div>\n  </body>\n</html>\n","assets":["assets/index-BBPF7p8n.css","assets/index-DhGCNo1X.js"],"channel":{"beta":true,"title":"Trail Viewer Beta","base":"/trail-viewer-beta/","catalog":"/trail-viewer/","shellPrefix":"trail-viewer-beta:trail-viewer-shell-","tiles":"trail-viewer-beta:trail-explorer-tiles-v1","data":"trail-viewer-beta:trail-explorer-app-v1","database":"trail-viewer-beta:trail-viewer-local"}};
 // Vite prepends the matching HTML, build ID and hashed asset paths.
 const base = self.registration.scope;
 const { shellPrefix: prefix, tiles, data } = shell.channel;
@@ -33,6 +33,11 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (shell.channel.beta && url.origin === 'https://s3.amazonaws.com' &&
+      url.pathname.startsWith('/elevation-tiles-prod/terrarium/')) {
+    event.respondWith(cacheFirst(tiles, request));
+    return;
+  }
   if (/^tile(-cyclosm)?\.openstreetmap\.(org|fr)$|^tile\.(thunderforest|tracestrack)\.com$/.test(url.hostname)) {
     event.respondWith(cacheFirst(tiles, request));
     return;
